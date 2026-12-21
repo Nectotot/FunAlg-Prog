@@ -18,7 +18,7 @@ public partial class CityProject
         if (stroke != null)
         {
             rect.Stroke = stroke;
-            rect.StrokeThickness = 1.5;
+            rect.StrokeThickness = 1;
         }
 
         Canvas.SetLeft(rect, x);
@@ -51,7 +51,7 @@ public partial class CityProject
         el.Height = h;
         el.Fill = fill;
         el.Stroke = stroke;
-        el.StrokeThickness = 2;
+        el.StrokeThickness = 1.5;
 
         Canvas.SetLeft(el, x);
         Canvas.SetTop(el, y);
@@ -85,22 +85,18 @@ public partial class CityProject
     public void DrawHouse(Canvas canvas, double x, int floors, int windows, int number, Random lightRnd)
     {
         double groundY = 360;
-        double houseW = 75;
+        double houseW = 72;
         double floorH = 30;
         double houseH = floors * floorH + 26;
         double topY = groundY - houseH;
 
         // Корпус модуля и крыша
-        DrawRect(canvas, x, topY, houseW, houseH, Brushes.SlateGray, Brushes.LightSteelBlue);
-        DrawRect(canvas, x + 8, topY - 10, houseW - 16, 10, Brushes.DarkSlateGray, Brushes.LightSteelBlue);
+        DrawRect(canvas, x, topY, houseW, houseH, Brushes.LightGray, Brushes.Black);
+        DrawRect(canvas, x + 6, topY - 8, houseW - 12, 8, Brushes.DarkGray, Brushes.Black);
 
-        // Шпиль на крыше
+        // Шлюз
         double midX = x + houseW / 2;
-        DrawLine(canvas, midX, topY - 10, midX, topY - 24, Brushes.LightGray, 2);
-        DrawCircle(canvas, midX, topY - 25, 3, Brushes.DeepSkyBlue);
-
-        // Входной шлюз
-        DrawRect(canvas, midX - 10, groundY - 22, 20, 22, Brushes.MidnightBlue, Brushes.Cyan);
+        DrawRect(canvas, midX - 9, groundY - 22, 18, 22, Brushes.DimGray, Brushes.Black);
 
         // Иллюминаторы (вложенные циклы: этажи x окна)
         double stepX = (houseW - 22) / (windows > 1 ? windows - 1 : 1);
@@ -113,20 +109,20 @@ public partial class CityProject
             {
                 double winX = windows == 1 ? midX : x + 11 + w * stepX;
 
-                Brush color = Brushes.Gold;
+                Brush color = Brushes.Yellow;
                 if (RandomLights && lightRnd.Next(0, 10) < 4)
                 {
-                    color = Brushes.MidnightBlue;
+                    color = Brushes.DarkSlateGray;
                 }
 
-                DrawCircle(canvas, winX, winY, 6, color, Brushes.White);
+                DrawCircle(canvas, winX, winY, 6, color, Brushes.Black);
             }
         }
 
         // Номер модуля (допзадание 3)
         if (ShowNumbers)
         {
-            DrawText(canvas, midX - 12, groundY + 8, $"М-{number}", Brushes.White, 12);
+            DrawText(canvas, midX - 11, groundY + 8, $"М-{number}", Brushes.White, 12);
         }
     }
 
@@ -136,23 +132,18 @@ public partial class CityProject
 
         double groundY = 360;
 
-        // Космическое небо и поверхность
-        DrawRect(canvas, 0, 0, 800, 420, Brushes.MidnightBlue);
-        DrawRect(canvas, 0, groundY, 800, 60, Brushes.DarkSlateGray);
-        DrawLine(canvas, 0, groundY, 800, groundY, Brushes.DeepSkyBlue, 2);
+        // Фон и поверхность
+        DrawRect(canvas, 0, 0, 800, 420, Brushes.Black);
+        DrawRect(canvas, 0, groundY, 800, 60, Brushes.Gray);
 
-        // Звёзды
+        // Немного простых звёзд
         Random starRnd = new Random(Team + 10);
-        for (int i = 0; i < 45; i++)
+        for (int i = 0; i < 20; i++)
         {
-            double sx = starRnd.Next(10, 790);
-            double sy = starRnd.Next(10, 320);
-            DrawCircle(canvas, sx, sy, 1.5, Brushes.White);
+            double sx = starRnd.Next(15, 785);
+            double sy = starRnd.Next(15, 220);
+            DrawCircle(canvas, sx, sy, 1, Brushes.White);
         }
-
-        // Планета с кольцом
-        DrawCircle(canvas, 690, 70, 28, Brushes.RoyalBlue, Brushes.LightSkyBlue);
-        DrawEllipse(canvas, 645, 62, 90, 16, Brushes.Transparent, Brushes.LightBlue);
 
         // Ряд модулей базы
         Random lightRnd = new Random(Team * 10);
@@ -160,11 +151,6 @@ public partial class CityProject
         {
             double x = 35 + i * 92;
             DrawHouse(canvas, x, floors[i], windows, i + 1, lightRnd);
-
-            if (i < floors.Length - 1)
-            {
-                DrawRect(canvas, x + 75, groundY - 16, 17, 8, Brushes.DimGray);
-            }
         }
     }
 }

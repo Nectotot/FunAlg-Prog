@@ -1,4 +1,3 @@
-using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -15,18 +14,18 @@ public partial class CityProject
         chartCanvas.Children.Clear();
         DrawRect(chartCanvas, 0, 0, 800, 400, Brushes.White);
 
-        // --- График 1: Жители по модулям (столбцы) ---
-        DrawText(chartCanvas, 95, 14, "Жители по модулям", Brushes.Black, 15);
-        DrawText(chartCanvas, 12, 42, "чел.", Brushes.Gray, 11);
-        DrawText(chartCanvas, 170, 365, "Модули", Brushes.Gray, 11);
+        // --- График 1: Жители по модулям ---
+        DrawText(chartCanvas, 100, 14, "Жители по модулям", Brushes.Black, 14);
+        DrawText(chartCanvas, 10, 42, "чел.", Brushes.Black, 11);
+        DrawText(chartCanvas, 175, 365, "Модули", Brushes.Black, 11);
 
         double left1 = 50;
         double bottom1 = 330;
         double width1 = 310;
         double height1 = 260;
 
-        DrawLine(chartCanvas, left1, bottom1 - height1, left1, bottom1, Brushes.Black, 1.5);
-        DrawLine(chartCanvas, left1, bottom1, left1 + width1, bottom1, Brushes.Black, 1.5);
+        DrawLine(chartCanvas, left1, bottom1 - height1, left1, bottom1, Brushes.Black, 1);
+        DrawLine(chartCanvas, left1, bottom1, left1 + width1, bottom1, Brushes.Black, 1);
 
         int maxRes = 1;
         for (int i = 0; i < residents.Length; i++)
@@ -37,6 +36,9 @@ public partial class CityProject
             }
         }
 
+        DrawText(chartCanvas, 18, bottom1 - height1 + 18, maxRes.ToString(), Brushes.Black, 10);
+        DrawText(chartCanvas, 28, bottom1 - 12, "0", Brushes.Black, 10);
+
         double barW = 34;
         double gap = 14;
         for (int i = 0; i < residents.Length; i++)
@@ -45,15 +47,15 @@ public partial class CityProject
             double bx = left1 + 15 + i * (barW + gap);
             double by = bottom1 - barH;
 
-            DrawRect(chartCanvas, bx, by, barW, barH, Brushes.SteelBlue, Brushes.Navy);
-            DrawText(chartCanvas, bx + 7, by - 18, residents[i].ToString(), Brushes.Black, 11);
-            DrawText(chartCanvas, bx + 5, bottom1 + 6, $"М-{i + 1}", Brushes.Black, 11);
+            DrawRect(chartCanvas, bx, by, barW, barH, Brushes.CornflowerBlue, Brushes.Black);
+            DrawText(chartCanvas, bx + 8, by - 16, residents[i].ToString(), Brushes.Black, 10);
+            DrawText(chartCanvas, bx + 6, bottom1 + 6, $"М-{i + 1}", Brushes.Black, 10);
         }
 
-        // --- График 2: Расход энергии за год (линия) ---
-        DrawText(chartCanvas, 495, 14, "Расход энергии за год", Brushes.Black, 15);
-        DrawText(chartCanvas, 415, 42, "кВт·ч", Brushes.Gray, 11);
-        DrawText(chartCanvas, 580, 365, "Месяцы", Brushes.Gray, 11);
+        // --- График 2: Расход энергии за год ---
+        DrawText(chartCanvas, 500, 14, "Расход энергии за год", Brushes.Black, 14);
+        DrawText(chartCanvas, 412, 42, "кВт·ч", Brushes.Black, 11);
+        DrawText(chartCanvas, 585, 365, "Месяцы", Brushes.Black, 11);
 
         double[] monthly = SumByColumns(energy);
         int peakMonth = ArgMax(monthly);
@@ -63,13 +65,16 @@ public partial class CityProject
             maxEnergy = 1;
         }
 
-        double left2 = 455;
+        double left2 = 460;
         double bottom2 = 330;
-        double width2 = 320;
+        double width2 = 315;
         double height2 = 260;
 
-        DrawLine(chartCanvas, left2, bottom2 - height2, left2, bottom2, Brushes.Black, 1.5);
-        DrawLine(chartCanvas, left2, bottom2, left2 + width2, bottom2, Brushes.Black, 1.5);
+        DrawLine(chartCanvas, left2, bottom2 - height2, left2, bottom2, Brushes.Black, 1);
+        DrawLine(chartCanvas, left2, bottom2, left2 + width2, bottom2, Brushes.Black, 1);
+
+        DrawText(chartCanvas, 412, bottom2 - height2 + 22, $"{maxEnergy:0}", Brushes.Black, 10);
+        DrawText(chartCanvas, 442, bottom2 - 12, "0", Brushes.Black, 10);
 
         double stepX = width2 / 11;
         double prevX = 0;
@@ -82,22 +87,11 @@ public partial class CityProject
 
             if (m > 0)
             {
-                DrawLine(chartCanvas, prevX, prevY, px, py, Brushes.DodgerBlue, 2);
+                DrawLine(chartCanvas, prevX, prevY, px, py, Brushes.Blue, 1.5);
             }
 
-            Brush dotColor = m == peakMonth ? Brushes.Red : Brushes.DodgerBlue;
-            DrawCircle(chartCanvas, px, py, m == peakMonth ? 4.5 : 3, dotColor);
-            DrawText(chartCanvas, px - 10, bottom2 + 6, Months[m], Brushes.Black, 9);
-
-            if (m == peakMonth)
-            {
-                double labelX = px - 25;
-                if (labelX > 725)
-                {
-                    labelX = 725;
-                }
-                DrawText(chartCanvas, labelX, py - 20, $"{monthly[m]:0}", Brushes.Red, 10);
-            }
+            DrawCircle(chartCanvas, px, py, 2.5, Brushes.Blue);
+            DrawText(chartCanvas, px - 9, bottom2 + 6, Months[m], Brushes.Black, 9);
 
             prevX = px;
             prevY = py;

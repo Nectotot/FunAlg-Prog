@@ -44,7 +44,6 @@ public partial class MainWindow : Window
         }
 
         project.RandomLights = LightsCheck.IsChecked == true;
-        project.ShowBranchTree = BranchCheck.IsChecked == true;
         project.ShowNumbers = NumbersCheck.IsChecked == true;
 
         string report = project.Run(CityCanvas, ChartCanvas);

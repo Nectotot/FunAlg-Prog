@@ -14,7 +14,6 @@ public partial class CityProject
 
     // Допзадания
     public bool RandomLights = true;
-    public bool ShowBranchTree = true;
     public bool ShowNumbers = true;
 
     public string[] Months = { "Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек" };

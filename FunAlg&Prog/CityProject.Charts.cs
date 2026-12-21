@@ -4,246 +4,120 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace FunAlg_Prog;
 
 public partial class CityProject
 {
     // ===== Графики (Визуализатор) =====
-    private void DrawAlignedText(
-        Canvas canvas,
-        double x,
-        double y,
-        double width,
-        string text,
-        string colorHex,
-        double fontSize = 11,
-        bool bold = false,
-        TextAlignment alignment = TextAlignment.Center)
+    public void ShowCharts(Canvas chartCanvas, int[] residents, double[,] energy)
     {
-        TextBlock label = new TextBlock
-        {
-            Text = text,
-            Width = width,
-            TextAlignment = alignment,
-            Foreground = BrushFromHex(colorHex),
-            FontSize = fontSize,
-            FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal
-        };
+        chartCanvas.Children.Clear();
+        DrawRect(chartCanvas, 0, 0, 800, 400, Brushes.White);
 
-        Canvas.SetLeft(label, x);
-        Canvas.SetTop(label, y);
-        canvas.Children.Add(label);
-    }
+        // --- График 1: Жители по модулям (столбцы) ---
+        DrawText(chartCanvas, 95, 14, "Жители по модулям", Brushes.Black, 15);
+        DrawText(chartCanvas, 12, 42, "чел.", Brushes.Gray, 11);
+        DrawText(chartCanvas, 170, 365, "Модули", Brushes.Gray, 11);
 
-    private void DrawResidentsBarChart(
-        Canvas canvas,
-        double cardX,
-        double cardY,
-        double cardW,
-        double cardH,
-        int[] residents)
-    {
-        DrawRect(canvas, cardX, cardY, cardW, cardH, "#111B2E", "#334155", 1.2, 10);
-        DrawAlignedText(canvas, cardX, cardY + 12, cardW, "Жители по модулям", "#F1F5F9", 14, true);
+        double left1 = 50;
+        double bottom1 = 330;
+        double width1 = 310;
+        double height1 = 260;
 
-        double plotLeft = cardX + 52;
-        double plotRight = cardX + cardW - 20;
-        double plotTop = cardY + 52;
-        double plotBottom = cardY + cardH - 50;
-        double plotW = plotRight - plotLeft;
-        double plotH = plotBottom - plotTop;
-
-        DrawAlignedText(canvas, cardX + 8, plotTop - 22, 60, "чел.", "#94A3B8", 10, false, TextAlignment.Left);
-        DrawAlignedText(canvas, plotLeft, cardY + cardH - 22, plotW, "Модули", "#94A3B8", 10);
+        DrawLine(chartCanvas, left1, bottom1 - height1, left1, bottom1, Brushes.Black, 1.5);
+        DrawLine(chartCanvas, left1, bottom1, left1 + width1, bottom1, Brushes.Black, 1.5);
 
         int maxRes = 1;
-        int maxIdx = 0;
         for (int i = 0; i < residents.Length; i++)
         {
             if (residents[i] > maxRes)
             {
                 maxRes = residents[i];
-                maxIdx = i;
             }
         }
 
-        double yMax = Math.Ceiling(maxRes * 1.15 / 10.0) * 10.0;
-        if (yMax < 10)
-        {
-            yMax = 10;
-        }
-
-        int gridSteps = 4;
-        for (int s = 0; s <= gridSteps; s++)
-        {
-            double ratio = (double)s / gridSteps;
-            double gy = plotBottom - ratio * plotH;
-            double val = ratio * yMax;
-
-            DrawLine(canvas, plotLeft, gy, plotRight, gy, s == 0 ? "#64748B" : "#1E293B", s == 0 ? 1.5 : 1.0);
-            DrawAlignedText(canvas, cardX + 4, gy - 8, 42, $"{val:0}", "#94A3B8", 10, false, TextAlignment.Right);
-        }
-
-        DrawLine(canvas, plotLeft, plotTop, plotLeft, plotBottom, "#64748B", 1.5);
-
-        int count = Math.Max(1, residents.Length);
-        double slotW = plotW / count;
-        double barW = Math.Min(38, slotW * 0.58);
-
+        double barW = 34;
+        double gap = 14;
         for (int i = 0; i < residents.Length; i++)
         {
-            double barH = (residents[i] / yMax) * plotH;
-            double barX = plotLeft + i * slotW + (slotW - barW) / 2.0;
-            double barY = plotBottom - barH;
+            double barH = (double)residents[i] / maxRes * (height1 - 25);
+            double bx = left1 + 15 + i * (barW + gap);
+            double by = bottom1 - barH;
 
-            string fill = i == maxIdx ? "#38BDF8" : "#0284C7";
-            string stroke = i == maxIdx ? "#BAE6FD" : "#38BDF8";
-
-            DrawRect(canvas, barX, barY, barW, barH, fill, stroke, 1.2, 4);
-            DrawAlignedText(canvas, barX - 8, barY - 18, barW + 16, $"{residents[i]}", "#E0F2FE", 11, true);
-            DrawAlignedText(canvas, barX - 8, plotBottom + 6, barW + 16, $"М-{i + 1}", "#CBD5E1", 11);
+            DrawRect(chartCanvas, bx, by, barW, barH, Brushes.SteelBlue, Brushes.Navy);
+            DrawText(chartCanvas, bx + 7, by - 18, residents[i].ToString(), Brushes.Black, 11);
+            DrawText(chartCanvas, bx + 5, bottom1 + 6, $"М-{i + 1}", Brushes.Black, 11);
         }
-    }
 
-    private void DrawEnergyLineChart(
-        Canvas canvas,
-        double cardX,
-        double cardY,
-        double cardW,
-        double cardH,
-        double[,] energy)
-    {
-        DrawRect(canvas, cardX, cardY, cardW, cardH, "#111B2E", "#334155", 1.2, 10);
-        DrawAlignedText(canvas, cardX, cardY + 12, cardW, "Расход энергии базы за год", "#F1F5F9", 14, true);
+        // --- График 2: Расход энергии за год (линия) ---
+        DrawText(chartCanvas, 495, 14, "Расход энергии за год", Brushes.Black, 15);
+        DrawText(chartCanvas, 415, 42, "кВт·ч", Brushes.Gray, 11);
+        DrawText(chartCanvas, 580, 365, "Месяцы", Brushes.Gray, 11);
 
         double[] monthly = SumByColumns(energy);
-        int peakIdx = ArgMax(monthly);
-
-        double plotLeft = cardX + 62;
-        double plotRight = cardX + cardW - 22;
-        double plotTop = cardY + 52;
-        double plotBottom = cardY + cardH - 50;
-        double plotW = plotRight - plotLeft;
-        double plotH = plotBottom - plotTop;
-
-        DrawAlignedText(canvas, cardX + 8, plotTop - 22, 60, "кВт·ч", "#94A3B8", 10, false, TextAlignment.Left);
-        DrawAlignedText(canvas, plotLeft, cardY + cardH - 22, plotW, "Месяцы", "#94A3B8", 10);
-
-        double maxVal = 1;
-        for (int i = 0; i < monthly.Length; i++)
+        int peakMonth = ArgMax(monthly);
+        double maxEnergy = monthly[peakMonth];
+        if (maxEnergy < 1)
         {
-            if (monthly[i] > maxVal)
+            maxEnergy = 1;
+        }
+
+        double left2 = 455;
+        double bottom2 = 330;
+        double width2 = 320;
+        double height2 = 260;
+
+        DrawLine(chartCanvas, left2, bottom2 - height2, left2, bottom2, Brushes.Black, 1.5);
+        DrawLine(chartCanvas, left2, bottom2, left2 + width2, bottom2, Brushes.Black, 1.5);
+
+        double stepX = width2 / 11;
+        double prevX = 0;
+        double prevY = 0;
+
+        for (int m = 0; m < monthly.Length; m++)
+        {
+            double px = left2 + m * stepX;
+            double py = bottom2 - (monthly[m] / maxEnergy) * (height2 - 30);
+
+            if (m > 0)
             {
-                maxVal = monthly[i];
+                DrawLine(chartCanvas, prevX, prevY, px, py, Brushes.DodgerBlue, 2);
             }
-        }
 
-        double yMax = Math.Ceiling(maxVal * 1.15 / 1000.0) * 1000.0;
-        if (yMax < 100)
-        {
-            yMax = Math.Ceiling(maxVal * 1.15 / 10.0) * 10.0;
-        }
+            Brush dotColor = m == peakMonth ? Brushes.Red : Brushes.DodgerBlue;
+            DrawCircle(chartCanvas, px, py, m == peakMonth ? 4.5 : 3, dotColor);
+            DrawText(chartCanvas, px - 10, bottom2 + 6, Months[m], Brushes.Black, 9);
 
-        int gridSteps = 4;
-        for (int s = 0; s <= gridSteps; s++)
-        {
-            double ratio = (double)s / gridSteps;
-            double gy = plotBottom - ratio * plotH;
-            double val = ratio * yMax;
-
-            DrawLine(canvas, plotLeft, gy, plotRight, gy, s == 0 ? "#64748B" : "#1E293B", s == 0 ? 1.5 : 1.0);
-            DrawAlignedText(canvas, cardX + 4, gy - 8, 52, $"{val:0}", "#94A3B8", 10, false, TextAlignment.Right);
-        }
-
-        DrawLine(canvas, plotLeft, plotTop, plotLeft, plotBottom, "#64748B", 1.5);
-
-        int count = monthly.Length;
-        double stepX = count > 1 ? plotW / (count - 1) : 0;
-        Polyline polyline = new Polyline
-        {
-            Stroke = BrushFromHex("#22D3EE"),
-            StrokeThickness = 2.4
-        };
-
-        Point[] pts = new Point[count];
-        for (int i = 0; i < count; i++)
-        {
-            double px = plotLeft + i * stepX;
-            double py = plotBottom - (monthly[i] / yMax) * plotH;
-            pts[i] = new Point(px, py);
-            polyline.Points.Add(pts[i]);
-        }
-
-        canvas.Children.Add(polyline);
-
-        for (int i = 0; i < count; i++)
-        {
-            bool isPeak = i == peakIdx;
-            DrawCircle(canvas, pts[i].X, pts[i].Y, isPeak ? 4.8 : 3.4, isPeak ? "#F43F5E" : "#38BDF8", "#0F172A", 1.2);
-
-            string mLabel = i < MonthNames.Length ? MonthNames[i] : $"{i + 1}";
-            DrawAlignedText(canvas, pts[i].X - 15, plotBottom + 6, 30, mLabel, isPeak ? "#FDA4AF" : "#CBD5E1", 9.5, isPeak);
-
-            if (isPeak)
+            if (m == peakMonth)
             {
-                double badgeCenterX = Math.Clamp(pts[i].X, plotLeft + 36, plotRight - 36);
-                DrawAlignedText(canvas, badgeCenterX - 42, pts[i].Y - 22, 84, $"Пик: {monthly[i]:0}", "#FDA4AF", 10.5, true);
+                double labelX = px - 25;
+                if (labelX > 725)
+                {
+                    labelX = 725;
+                }
+                DrawText(chartCanvas, labelX, py - 20, $"{monthly[m]:0}", Brushes.Red, 10);
             }
+
+            prevX = px;
+            prevY = py;
         }
     }
 
-    public void ShowCharts(Canvas chartCanvas, int[] residents, double[,] energy)
+    public void SaveChartsPng(Canvas chartCanvas, string fileName)
     {
-        chartCanvas.Children.Clear();
+        Size size = new Size(800, 400);
+        chartCanvas.Measure(size);
+        chartCanvas.Arrange(new Rect(size));
+        chartCanvas.UpdateLayout();
 
-        double width = chartCanvas.ActualWidth > 100 ? chartCanvas.ActualWidth : (chartCanvas.Width > 100 ? chartCanvas.Width : 860);
-        double height = chartCanvas.ActualHeight > 100 ? chartCanvas.ActualHeight : (chartCanvas.Height > 100 ? chartCanvas.Height : 420);
-
-        DrawRect(chartCanvas, 0, 0, width, height, "#070B1A");
-
-        double margin = 16;
-        double gap = 16;
-        double cardW = (width - margin * 2 - gap) / 2.0;
-        double cardH = height - margin * 2;
-
-        DrawResidentsBarChart(chartCanvas, margin, margin, cardW, cardH, residents);
-        DrawEnergyLineChart(chartCanvas, margin + cardW + gap, margin, cardW, cardH, energy);
-    }
-
-    public void SaveCanvasToPng(Canvas canvas, string filePath)
-    {
-        double width = canvas.ActualWidth > 0 ? canvas.ActualWidth : (canvas.Width > 0 ? canvas.Width : 860);
-        double height = canvas.ActualHeight > 0 ? canvas.ActualHeight : (canvas.Height > 0 ? canvas.Height : 420);
-
-        if (canvas.ActualWidth <= 0 || canvas.ActualHeight <= 0)
-        {
-            Size size = new Size(width, height);
-            canvas.Measure(size);
-            canvas.Arrange(new Rect(size));
-            canvas.UpdateLayout();
-        }
-
-        RenderTargetBitmap rtb = new RenderTargetBitmap(
-            (int)Math.Ceiling(width),
-            (int)Math.Ceiling(height),
-            96,
-            96,
-            PixelFormats.Pbgra32);
-
-        rtb.Render(canvas);
+        RenderTargetBitmap bmp = new RenderTargetBitmap(800, 400, 96, 96, PixelFormats.Pbgra32);
+        bmp.Render(chartCanvas);
 
         PngBitmapEncoder encoder = new PngBitmapEncoder();
-        encoder.Frames.Add(BitmapFrame.Create(rtb));
+        encoder.Frames.Add(BitmapFrame.Create(bmp));
 
-        string? dir = System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(filePath));
-        if (!string.IsNullOrEmpty(dir))
-        {
-            Directory.CreateDirectory(dir);
-        }
-
-        using FileStream fs = new FileStream(filePath, FileMode.Create, FileAccess.Write);
-        encoder.Save(fs);
+        using FileStream file = new FileStream(fileName, FileMode.Create);
+        encoder.Save(file);
     }
 }

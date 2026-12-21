@@ -1,5 +1,4 @@
 using System;
-using System.Text;
 
 namespace FunAlg_Prog;
 
@@ -13,6 +12,7 @@ public partial class CityProject
         Energy = new double[Houses, 12];
 
         Random rnd = new Random(Team);
+
         for (int i = 0; i < Houses; i++)
         {
             Floors[i] = rnd.Next(2, 9);
@@ -20,66 +20,66 @@ public partial class CityProject
 
             for (int m = 0; m < 12; m++)
             {
-                Energy[i, m] = Math.Round(Residents[i] * EnergyPerPerson * SeasonFactors[m], 1);
+                Energy[i, m] = Math.Round(Residents[i] * EnergyPerPerson * Season[m], 1);
             }
         }
     }
 
-    public double[] SumByRows(double[,] matrix)
+    public double[] SumByRows(double[,] table)
     {
-        int rows = matrix.GetLength(0);
-        int cols = matrix.GetLength(1);
-        double[] result = new double[rows];
+        int rows = table.GetLength(0);
+        int cols = table.GetLength(1);
+        double[] sums = new double[rows];
 
         for (int i = 0; i < rows; i++)
         {
-            double sum = 0;
+            double s = 0;
             for (int j = 0; j < cols; j++)
             {
-                sum += matrix[i, j];
+                s += table[i, j];
             }
-            result[i] = sum;
+            sums[i] = s;
         }
 
-        return result;
+        return sums;
     }
 
-    public double[] SumByColumns(double[,] matrix)
+    public double[] SumByColumns(double[,] table)
     {
-        int rows = matrix.GetLength(0);
-        int cols = matrix.GetLength(1);
-        double[] result = new double[cols];
+        int rows = table.GetLength(0);
+        int cols = table.GetLength(1);
+        double[] sums = new double[cols];
 
         for (int j = 0; j < cols; j++)
         {
-            double sum = 0;
+            double s = 0;
             for (int i = 0; i < rows; i++)
             {
-                sum += matrix[i, j];
+                s += table[i, j];
             }
-            result[j] = sum;
+            sums[j] = s;
         }
 
-        return result;
+        return sums;
     }
 
-    public int ArgMax(double[] values)
+    public int ArgMax(double[] arr)
     {
-        int bestIndex = 0;
-        for (int i = 1; i < values.Length; i++)
+        int maxIndex = 0;
+        for (int i = 1; i < arr.Length; i++)
         {
-            if (values[i] > values[bestIndex])
+            if (arr[i] > arr[maxIndex])
             {
-                bestIndex = i;
+                maxIndex = i;
             }
         }
-        return bestIndex;
+        return maxIndex;
     }
 
     public string BuildReport()
     {
-        double[] energyByHouse = SumByRows(Energy);
-        double[] energyByMonth = SumByColumns(Energy);
+        double[] byHouse = SumByRows(Energy);
+        double[] byMonth = SumByColumns(Energy);
 
         int totalResidents = 0;
         int totalFloors = 0;
@@ -89,31 +89,30 @@ public partial class CityProject
         {
             totalResidents += Residents[i];
             totalFloors += Floors[i];
-            totalEnergy += energyByHouse[i];
+            totalEnergy += byHouse[i];
         }
 
         double avgFloors = (double)totalFloors / Houses;
-        int maxHouseIndex = ArgMax(energyByHouse);
-        int maxMonthIndex = ArgMax(energyByMonth);
+        int maxHouse = ArgMax(byHouse);
+        int maxMonth = ArgMax(byMonth);
 
-        StringBuilder sb = new StringBuilder();
-        sb.AppendLine($"=== {City} (Команда №{Team}) ===");
-        sb.AppendLine($"Модулей: {Houses} | Иллюминаторов на этаже: {Windows} | Жителей на иллюминатор: {People}");
-        sb.AppendLine($"Базовый расход энергии на жителя: {EnergyPerPerson:0.#} кВт·ч/мес");
-        sb.AppendLine();
+        string text = "";
+        text += $"Проект: {City} (Команда {Team})\n";
+        text += $"Модулей: {Houses}, иллюминаторов на этаже: {Windows}, жителей на иллюминатор: {People}\n";
+        text += $"Расход на человека: {EnergyPerPerson} кВт·ч\n\n";
 
         for (int i = 0; i < Houses; i++)
         {
-            sb.AppendLine($"Модуль М-{i + 1}: этажей = {Floors[i]}, жителей = {Residents[i]}, расход за год = {energyByHouse[i]:0.#} кВт·ч");
+            text += $"Модуль М-{i + 1}: этажей {Floors[i]}, жителей {Residents[i]}, энергия за год {byHouse[i]:0.#} кВт·ч\n";
         }
 
-        sb.AppendLine();
-        sb.AppendLine($"Всего жителей: {totalResidents}");
-        sb.AppendLine($"Средняя этажность: {avgFloors:0.00}");
-        sb.AppendLine($"Общий расход за год: {totalEnergy:0.#} кВт·ч");
-        sb.AppendLine($"Самый затратный модуль: М-{maxHouseIndex + 1} ({energyByHouse[maxHouseIndex]:0.#} кВт·ч)");
-        sb.AppendLine($"Самый затратный месяц: {MonthNames[maxMonthIndex]} ({energyByMonth[maxMonthIndex]:0.#} кВт·ч)");
+        text += "\n";
+        text += $"Всего жителей: {totalResidents}\n";
+        text += $"Средняя этажность: {avgFloors:0.00}\n";
+        text += $"Расход за год: {totalEnergy:0.#} кВт·ч\n";
+        text += $"Самый затратный модуль: М-{maxHouse + 1} ({byHouse[maxHouse]:0.#} кВт·ч)\n";
+        text += $"Самый затратный месяц: {Months[maxMonth]} ({byMonth[maxMonth]:0.#} кВт·ч)\n";
 
-        return sb.ToString();
+        return text;
     }
 }

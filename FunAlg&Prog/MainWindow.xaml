@@ -1,12 +1,39 @@
 ﻿<Window x:Class="FunAlg_Prog.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:FunAlg_Prog"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        Title="Город в коде - Космическая база"
+        Height="560"
+        Width="860"
+        Loaded="Window_Loaded">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
 
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+            <TextBlock Text="Команда:" VerticalAlignment="Center" Margin="0,0,6,0" />
+            <ComboBox x:Name="TeamBox" Width="55" SelectionChanged="SettingsChanged" />
+
+            <CheckBox x:Name="LightsCheck" Content="Случайный свет" IsChecked="True" VerticalAlignment="Center" Margin="15,0,0,0" Checked="SettingsChanged" Unchecked="SettingsChanged" />
+            <CheckBox x:Name="BranchCheck" Content="Ветвящаяся мачта" IsChecked="True" VerticalAlignment="Center" Margin="12,0,0,0" Checked="SettingsChanged" Unchecked="SettingsChanged" />
+            <CheckBox x:Name="NumbersCheck" Content="Номера модулей" IsChecked="True" VerticalAlignment="Center" Margin="12,0,0,0" Checked="SettingsChanged" Unchecked="SettingsChanged" />
+
+            <Button Content="Сохранить charts.png" Margin="20,0,0,0" Padding="10,3" Click="SaveChartsClick" />
+        </StackPanel>
+
+        <TabControl Grid.Row="1">
+            <TabItem Header="Панорама">
+                <Canvas x:Name="CityCanvas" Width="800" Height="420" HorizontalAlignment="Left" VerticalAlignment="Top" />
+            </TabItem>
+
+            <TabItem Header="Графики">
+                <Canvas x:Name="ChartCanvas" Width="800" Height="400" HorizontalAlignment="Left" VerticalAlignment="Top" />
+            </TabItem>
+
+            <TabItem Header="Отчёт">
+                <TextBox x:Name="ReportBox" IsReadOnly="True" FontFamily="Consolas" FontSize="13" VerticalScrollBarVisibility="Auto" />
+            </TabItem>
+        </TabControl>
     </Grid>
 </Window>

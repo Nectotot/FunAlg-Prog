@@ -1,5 +1,4 @@
 using System;
-using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
@@ -9,35 +8,17 @@ namespace FunAlg_Prog;
 public partial class CityProject
 {
     // ===== Дома и окна (Архитектор) =====
-    private static Brush BrushFromHex(string colorHex)
+    public void DrawRect(Canvas canvas, double x, double y, double w, double h, Brush fill, Brush? stroke = null)
     {
-        return (Brush)new BrushConverter().ConvertFromString(colorHex)!;
-    }
+        Rectangle rect = new Rectangle();
+        rect.Width = w;
+        rect.Height = h;
+        rect.Fill = fill;
 
-    public void DrawRect(
-        Canvas canvas,
-        double x,
-        double y,
-        double width,
-        double height,
-        string colorHex,
-        string? strokeHex = null,
-        double strokeThickness = 0,
-        double radius = 0)
-    {
-        Rectangle rect = new Rectangle
+        if (stroke != null)
         {
-            Width = Math.Max(0, width),
-            Height = Math.Max(0, height),
-            Fill = BrushFromHex(colorHex),
-            RadiusX = radius,
-            RadiusY = radius
-        };
-
-        if (strokeHex is not null && strokeThickness > 0)
-        {
-            rect.Stroke = BrushFromHex(strokeHex);
-            rect.StrokeThickness = strokeThickness;
+            rect.Stroke = stroke;
+            rect.StrokeThickness = 1.5;
         }
 
         Canvas.SetLeft(rect, x);
@@ -45,187 +26,107 @@ public partial class CityProject
         canvas.Children.Add(rect);
     }
 
-    public void DrawCircle(
-        Canvas canvas,
-        double centerX,
-        double centerY,
-        double radius,
-        string colorHex,
-        string? strokeHex = null,
-        double strokeThickness = 0)
+    public void DrawCircle(Canvas canvas, double cx, double cy, double r, Brush fill, Brush? stroke = null)
     {
-        Ellipse ellipse = new Ellipse
-        {
-            Width = radius * 2,
-            Height = radius * 2,
-            Fill = BrushFromHex(colorHex)
-        };
+        Ellipse circle = new Ellipse();
+        circle.Width = r * 2;
+        circle.Height = r * 2;
+        circle.Fill = fill;
 
-        if (strokeHex is not null && strokeThickness > 0)
+        if (stroke != null)
         {
-            ellipse.Stroke = BrushFromHex(strokeHex);
-            ellipse.StrokeThickness = strokeThickness;
+            circle.Stroke = stroke;
+            circle.StrokeThickness = 1;
         }
 
-        Canvas.SetLeft(ellipse, centerX - radius);
-        Canvas.SetTop(ellipse, centerY - radius);
-        canvas.Children.Add(ellipse);
+        Canvas.SetLeft(circle, cx - r);
+        Canvas.SetTop(circle, cy - r);
+        canvas.Children.Add(circle);
     }
 
-    public void DrawEllipse(
-        Canvas canvas,
-        double x,
-        double y,
-        double width,
-        double height,
-        string? fillHex,
-        string? strokeHex = null,
-        double strokeThickness = 0)
+    public void DrawEllipse(Canvas canvas, double x, double y, double w, double h, Brush fill, Brush stroke)
     {
-        Ellipse ellipse = new Ellipse
-        {
-            Width = width,
-            Height = height,
-            Fill = fillHex is null ? Brushes.Transparent : BrushFromHex(fillHex)
-        };
+        Ellipse el = new Ellipse();
+        el.Width = w;
+        el.Height = h;
+        el.Fill = fill;
+        el.Stroke = stroke;
+        el.StrokeThickness = 2;
 
-        if (strokeHex is not null && strokeThickness > 0)
-        {
-            ellipse.Stroke = BrushFromHex(strokeHex);
-            ellipse.StrokeThickness = strokeThickness;
-        }
-
-        Canvas.SetLeft(ellipse, x);
-        Canvas.SetTop(ellipse, y);
-        canvas.Children.Add(ellipse);
+        Canvas.SetLeft(el, x);
+        Canvas.SetTop(el, y);
+        canvas.Children.Add(el);
     }
 
-    public void DrawLine(
-        Canvas canvas,
-        double x1,
-        double y1,
-        double x2,
-        double y2,
-        string colorHex,
-        double thickness = 2)
+    public void DrawLine(Canvas canvas, double x1, double y1, double x2, double y2, Brush color, double thickness)
     {
-        Line line = new Line
-        {
-            X1 = x1,
-            Y1 = y1,
-            X2 = x2,
-            Y2 = y2,
-            Stroke = BrushFromHex(colorHex),
-            StrokeThickness = thickness
-        };
-
+        Line line = new Line();
+        line.X1 = x1;
+        line.Y1 = y1;
+        line.X2 = x2;
+        line.Y2 = y2;
+        line.Stroke = color;
+        line.StrokeThickness = thickness;
         canvas.Children.Add(line);
     }
 
-    public void DrawText(
-        Canvas canvas,
-        double x,
-        double y,
-        string text,
-        string colorHex,
-        double fontSize = 12,
-        bool bold = false)
+    public void DrawText(Canvas canvas, double x, double y, string text, Brush color, double size)
     {
-        TextBlock label = new TextBlock
-        {
-            Text = text,
-            Foreground = BrushFromHex(colorHex),
-            FontSize = fontSize,
-            FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal
-        };
+        TextBlock tb = new TextBlock();
+        tb.Text = text;
+        tb.Foreground = color;
+        tb.FontSize = size;
 
-        Canvas.SetLeft(label, x);
-        Canvas.SetTop(label, y);
-        canvas.Children.Add(label);
+        Canvas.SetLeft(tb, x);
+        Canvas.SetTop(tb, y);
+        canvas.Children.Add(tb);
     }
 
-    public void DrawSpaceBackdrop(Canvas canvas, double width, double height, double groundY)
+    public void DrawHouse(Canvas canvas, double x, int floors, int windows, int number, Random lightRnd)
     {
-        DrawRect(canvas, 0, 0, width, height, "#070B1A");
+        double groundY = 360;
+        double houseW = 75;
+        double floorH = 30;
+        double houseH = floors * floorH + 26;
+        double topY = groundY - houseH;
 
-        Random starRnd = new Random(Team * 31 + 7);
-        for (int i = 0; i < 65; i++)
-        {
-            double sx = starRnd.NextDouble() * (width - 16) + 8;
-            double sy = starRnd.NextDouble() * (groundY - 40) + 8;
-            double r = starRnd.NextDouble() < 0.25 ? 2.0 : 1.1;
-            string starColor = starRnd.NextDouble() < 0.3 ? "#BAE6FD" : "#E2E8F0";
-            DrawCircle(canvas, sx, sy, r, starColor);
-        }
+        // Корпус модуля и крыша
+        DrawRect(canvas, x, topY, houseW, houseH, Brushes.SlateGray, Brushes.LightSteelBlue);
+        DrawRect(canvas, x + 8, topY - 10, houseW - 16, 10, Brushes.DarkSlateGray, Brushes.LightSteelBlue);
 
-        double planetX = width - 135;
-        double planetY = 72;
-        DrawCircle(canvas, planetX, planetY, 34, "#1E3A8A", "#60A5FA", 1.5);
-        DrawEllipse(canvas, planetX - 54, planetY - 10, 108, 22, null, "#93C5FD", 2.0);
-        DrawCircle(canvas, planetX - 10, planetY - 8, 7, "#2563EB");
+        // Шпиль на крыше
+        double midX = x + houseW / 2;
+        DrawLine(canvas, midX, topY - 10, midX, topY - 24, Brushes.LightGray, 2);
+        DrawCircle(canvas, midX, topY - 25, 3, Brushes.DeepSkyBlue);
 
-        DrawRect(canvas, 0, groundY, width, height - groundY, "#1B2236");
-        DrawLine(canvas, 0, groundY, width, groundY, "#38BDF8", 2);
+        // Входной шлюз
+        DrawRect(canvas, midX - 10, groundY - 22, 20, 22, Brushes.MidnightBlue, Brushes.Cyan);
 
-        DrawEllipse(canvas, 95, groundY + 26, 62, 16, "#111827", "#334155", 1);
-        DrawEllipse(canvas, 340, groundY + 34, 84, 18, "#111827", "#334155", 1);
-        DrawEllipse(canvas, 610, groundY + 22, 56, 14, "#111827", "#334155", 1);
-    }
-
-    public void DrawHouse(
-        Canvas canvas,
-        double x,
-        int floors,
-        int windows,
-        int moduleNumber = 0,
-        Random? lightRnd = null,
-        double groundY = 378)
-    {
-        double moduleWidth = 78;
-        double floorHeight = 32;
-        double baseAirlockHeight = 28;
-        double moduleHeight = floors * floorHeight + baseAirlockHeight;
-        double topY = groundY - moduleHeight;
-
-        DrawRect(canvas, x + 8, groundY - 6, 10, 10, "#475569", "#94A3B8", 1);
-        DrawRect(canvas, x + moduleWidth - 18, groundY - 6, 10, 10, "#475569", "#94A3B8", 1);
-
-        DrawRect(canvas, x, topY, moduleWidth, moduleHeight - 4, "#24344D", "#64748B", 1.5, 6);
-        DrawRect(canvas, x + 6, topY - 10, moduleWidth - 12, 12, "#1E293B", "#475569", 1.2, 4);
-
-        double centerX = x + moduleWidth / 2.0;
-        DrawLine(canvas, centerX, topY - 10, centerX, topY - 26, "#94A3B8", 2);
-        DrawCircle(canvas, centerX, topY - 28, 3.2, "#38BDF8");
-
-        DrawRect(canvas, centerX - 11, groundY - 24, 22, 20, "#0F172A", "#22D3EE", 1.4, 3);
-
-        double horizontalPadding = 12;
-        double usableWidth = moduleWidth - horizontalPadding * 2;
-        double stepX = windows > 1 ? usableWidth / (windows - 1) : 0;
-        double portholeRadius = windows <= 3 ? 6.5 : 5.0;
+        // Иллюминаторы (вложенные циклы: этажи x окна)
+        double stepX = (houseW - 22) / (windows > 1 ? windows - 1 : 1);
 
         for (int f = 0; f < floors; f++)
         {
-            double rowCenterY = groundY - baseAirlockHeight - f * floorHeight - floorHeight / 2.0;
+            double winY = groundY - 26 - f * floorH - 15;
+
             for (int w = 0; w < windows; w++)
             {
-                double colCenterX = windows == 1
-                    ? centerX
-                    : x + horizontalPadding + w * stepX;
+                double winX = windows == 1 ? midX : x + 11 + w * stepX;
 
-                bool lit = !RandomWindowLights || (lightRnd is null || lightRnd.NextDouble() > 0.35);
-                string fillColor = lit
-                    ? (f % 2 == 0 ? "#FDE047" : "#38BDF8")
-                    : "#0F172A";
+                Brush color = Brushes.Gold;
+                if (RandomLights && lightRnd.Next(0, 10) < 4)
+                {
+                    color = Brushes.MidnightBlue;
+                }
 
-                DrawCircle(canvas, colCenterX, rowCenterY, portholeRadius, fillColor, "#94A3B8", 1.2);
+                DrawCircle(canvas, winX, winY, 6, color, Brushes.White);
             }
         }
 
-        if (ShowModuleNumbers && moduleNumber > 0)
+        // Номер модуля (допзадание 3)
+        if (ShowNumbers)
         {
-            DrawRect(canvas, centerX - 18, groundY + 8, 36, 18, "#0F172A", "#38BDF8", 1, 4);
-            DrawText(canvas, centerX - 12, groundY + 9, $"М-{moduleNumber}", "#E0F2FE", 11, true);
+            DrawText(canvas, midX - 12, groundY + 8, $"М-{number}", Brushes.White, 12);
         }
     }
 
@@ -233,28 +134,37 @@ public partial class CityProject
     {
         canvas.Children.Clear();
 
-        double width = canvas.ActualWidth > 100 ? canvas.ActualWidth : (canvas.Width > 100 ? canvas.Width : 860);
-        double height = canvas.ActualHeight > 100 ? canvas.ActualHeight : (canvas.Height > 100 ? canvas.Height : 440);
-        double groundY = height - 62;
+        double groundY = 360;
 
-        DrawSpaceBackdrop(canvas, width, height, groundY);
+        // Космическое небо и поверхность
+        DrawRect(canvas, 0, 0, 800, 420, Brushes.MidnightBlue);
+        DrawRect(canvas, 0, groundY, 800, 60, Brushes.DarkSlateGray);
+        DrawLine(canvas, 0, groundY, 800, groundY, Brushes.DeepSkyBlue, 2);
 
-        double startX = 42;
-        double stepX = 96;
-        double moduleWidth = 78;
-
-        for (int i = 0; i < floors.Length - 1; i++)
+        // Звёзды
+        Random starRnd = new Random(Team + 10);
+        for (int i = 0; i < 45; i++)
         {
-            double tubeX = startX + i * stepX + moduleWidth;
-            double tubeWidth = stepX - moduleWidth;
-            DrawRect(canvas, tubeX, groundY - 20, tubeWidth, 10, "#334155", "#64748B", 1);
+            double sx = starRnd.Next(10, 790);
+            double sy = starRnd.Next(10, 320);
+            DrawCircle(canvas, sx, sy, 1.5, Brushes.White);
         }
 
-        Random lightRnd = new Random(Team * 101 + 17);
+        // Планета с кольцом
+        DrawCircle(canvas, 690, 70, 28, Brushes.RoyalBlue, Brushes.LightSkyBlue);
+        DrawEllipse(canvas, 645, 62, 90, 16, Brushes.Transparent, Brushes.LightBlue);
+
+        // Ряд модулей базы
+        Random lightRnd = new Random(Team * 10);
         for (int i = 0; i < floors.Length; i++)
         {
-            double x = startX + i * stepX;
-            DrawHouse(canvas, x, floors[i], windows, i + 1, lightRnd, groundY);
+            double x = 35 + i * 92;
+            DrawHouse(canvas, x, floors[i], windows, i + 1, lightRnd);
+
+            if (i < floors.Length - 1)
+            {
+                DrawRect(canvas, x + 75, groundY - 16, 17, 8, Brushes.DimGray);
+            }
         }
     }
 }

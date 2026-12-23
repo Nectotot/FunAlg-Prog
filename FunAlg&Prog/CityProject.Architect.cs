@@ -7,7 +7,7 @@ namespace FunAlg_Prog;
 
 public partial class CityProject
 {
-    // ===== Дома и окна (Архитектор) =====
+    //Дома и окна (Архитектор)
     public void DrawRect(Canvas canvas, double x, double y, double w, double h, Brush fill, Brush? stroke = null)
     {
         Rectangle rect = new Rectangle();
@@ -90,15 +90,15 @@ public partial class CityProject
         double houseH = floors * floorH + 26;
         double topY = groundY - houseH;
 
-        // Корпус модуля и крыша
+        //Корпус модуля и крыша
         DrawRect(canvas, x, topY, houseW, houseH, Brushes.LightGray, Brushes.Black);
         DrawRect(canvas, x + 6, topY - 8, houseW - 12, 8, Brushes.DarkGray, Brushes.Black);
 
-        // Шлюз
+        //Шлюз
         double midX = x + houseW / 2;
         DrawRect(canvas, midX - 9, groundY - 22, 18, 22, Brushes.DimGray, Brushes.Black);
 
-        // Иллюминаторы (вложенные циклы: этажи x окна)
+        //Иллюминаторы (этажи x окна)
         double stepX = (houseW - 22) / (windows > 1 ? windows - 1 : 1);
 
         for (int f = 0; f < floors; f++)
@@ -119,7 +119,7 @@ public partial class CityProject
             }
         }
 
-        // Номер модуля
+        //Номер модуля
         if (ShowNumbers)
         {
             DrawText(canvas, midX - 11, groundY + 8, $"М-{number}", Brushes.White, 12);
@@ -132,11 +132,11 @@ public partial class CityProject
 
         double groundY = 360;
 
-        // Фон и поверхность
+        //Фон и поверхность
         DrawRect(canvas, 0, 0, 800, 420, Brushes.Black);
         DrawRect(canvas, 0, groundY, 800, 60, Brushes.Gray);
 
-        // Звёзды
+        //Звёзды
         Random starRnd = new Random(Team + 10);
         for (int i = 0; i < 20; i++)
         {
@@ -145,7 +145,7 @@ public partial class CityProject
             DrawCircle(canvas, sx, sy, 1, Brushes.White);
         }
 
-        // Ряд модулей базы
+        //Ряд модулей базы
         Random lightRnd = new Random(Team * 10);
         for (int i = 0; i < floors.Length; i++)
         {

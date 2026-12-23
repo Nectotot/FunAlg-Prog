@@ -11,6 +11,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
+        //Заполняем список команд
         for (int i = 1; i <= 12; i++)
         {
             TeamBox.Items.Add(i);
@@ -36,6 +37,7 @@ public partial class MainWindow : Window
         UpdateScene();
     }
 
+    //Перерисовка сцены и отчёта
     private void UpdateScene()
     {
         if (TeamBox.SelectedItem != null)

@@ -4,7 +4,7 @@ namespace FunAlg_Prog;
 
 public partial class CityProject
 {
-    // ===== Паспорт и данные (Аналитик) =====
+    //Паспорт и данные (Аналитик)
     public void BuildData()
     {
         Floors = new int[Houses];
@@ -25,6 +25,7 @@ public partial class CityProject
         }
     }
 
+    //Сумма по строкам (энергия по модулям)
     public double[] SumByRows(double[,] table)
     {
         int rows = table.GetLength(0);
@@ -44,6 +45,7 @@ public partial class CityProject
         return sums;
     }
 
+    //Сумма по столбцам (энергия по месяцам)
     public double[] SumByColumns(double[,] table)
     {
         int rows = table.GetLength(0);
@@ -63,6 +65,7 @@ public partial class CityProject
         return sums;
     }
 
+    //Индекс максимума
     public int ArgMax(double[] arr)
     {
         int maxIndex = 0;
@@ -76,6 +79,7 @@ public partial class CityProject
         return maxIndex;
     }
 
+    //Текстовый отчёт
     public string BuildReport()
     {
         double[] byHouse = SumByRows(Energy);

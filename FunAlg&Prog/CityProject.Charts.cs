@@ -8,13 +8,13 @@ namespace FunAlg_Prog;
 
 public partial class CityProject
 {
-    // ===== Графики (Визуализатор) =====
+    //Графики (Визуализатор)
     public void ShowCharts(Canvas chartCanvas, int[] residents, double[,] energy)
     {
         chartCanvas.Children.Clear();
         DrawRect(chartCanvas, 0, 0, 800, 400, Brushes.White);
 
-        // --- График 1: Жители по модулям ---
+        //График 1: Жители по модулям
         DrawText(chartCanvas, 100, 14, "Жители по модулям", Brushes.Black, 14);
         DrawText(chartCanvas, 10, 42, "чел.", Brushes.Black, 11);
         DrawText(chartCanvas, 175, 365, "Модули", Brushes.Black, 11);
@@ -52,7 +52,7 @@ public partial class CityProject
             DrawText(chartCanvas, bx + 6, bottom1 + 6, $"М-{i + 1}", Brushes.Black, 10);
         }
 
-        // --- График 2: Расход энергии за год ---
+        //График 2: Расход энергии за год
         DrawText(chartCanvas, 500, 14, "Расход энергии за год", Brushes.Black, 14);
         DrawText(chartCanvas, 412, 42, "кВт·ч", Brushes.Black, 11);
         DrawText(chartCanvas, 585, 365, "Месяцы", Brushes.Black, 11);
@@ -98,6 +98,7 @@ public partial class CityProject
         }
     }
 
+    //Сохранение графиков в png
     public void SaveChartsPng(Canvas chartCanvas, string fileName)
     {
         Size size = new Size(800, 400);

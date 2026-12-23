@@ -4,7 +4,7 @@ namespace FunAlg_Prog;
 
 public partial class CityProject
 {
-    // ===== Паспорт базы =====
+    //Паспорт базы
     public int Team = 1;
     public string City = "Космическая база";
     public int Houses = 6;
@@ -12,7 +12,7 @@ public partial class CityProject
     public int People = 2;
     public double EnergyPerPerson = 95;
 
-    // Допзадания
+    //Допзадания
     public bool RandomLights = true;
     public bool ShowNumbers = true;
 
@@ -23,7 +23,7 @@ public partial class CityProject
     public int[] Residents = new int[6];
     public double[,] Energy = new double[6, 12];
 
-    // ===== Сборка программы =====
+    //Сборка программы
     public string Run(Canvas cityCanvas, Canvas chartCanvas)
     {
         BuildData();

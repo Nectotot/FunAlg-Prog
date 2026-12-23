@@ -5,18 +5,18 @@ namespace FunAlg_Prog;
 
 public partial class CityProject
 {
-    // ===== Парк: рекурсия (Озеленитель) =====
+    //Рекурсия (антенны)
     public void DrawTier(Canvas canvas, double x, double y, double width)
     {
-        if (width < 20) // когда остановиться
+        if (width < 20) //когда остановиться
         {
             return;
         }
 
-        // Кольцо антенны
+        //Кольцо антенны
         DrawEllipse(canvas, x - width / 2, y - width / 2, width, width, Brushes.Transparent, Brushes.LightSkyBlue);
 
-        // Следующее кольцо меньше
+        //Следующее кольцо меньше
         DrawTier(canvas, x, y, width * 0.72);
     }
 
@@ -24,7 +24,7 @@ public partial class CityProject
     {
         double groundY = 360;
 
-        // Главная антенна
+        //Главная антенна
         double towerX = 640;
         double towerTopY = 230;
         DrawLine(canvas, towerX - 18, groundY, towerX, towerTopY, Brushes.Gray, 2);
@@ -34,7 +34,7 @@ public partial class CityProject
         DrawCircle(canvas, towerX, towerTopY, 4, Brushes.White);
         DrawTier(canvas, towerX, towerTopY, 84);
 
-        // Вторая антенна
+        //Вторая антенна
         double rightX = 740;
         double rightTopY = 265;
         DrawLine(canvas, rightX - 14, groundY, rightX, rightTopY, Brushes.Gray, 2);

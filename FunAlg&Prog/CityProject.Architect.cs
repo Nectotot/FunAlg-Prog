@@ -119,7 +119,7 @@ public partial class CityProject
             }
         }
 
-        // Номер модуля (допзадание 3)
+        // Номер модуля
         if (ShowNumbers)
         {
             DrawText(canvas, midX - 11, groundY + 8, $"М-{number}", Brushes.White, 12);
@@ -136,7 +136,7 @@ public partial class CityProject
         DrawRect(canvas, 0, 0, 800, 420, Brushes.Black);
         DrawRect(canvas, 0, groundY, 800, 60, Brushes.Gray);
 
-        // Немного простых звёзд
+        // Звёзды
         Random starRnd = new Random(Team + 10);
         for (int i = 0; i < 20; i++)
         {
